@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voice Car Control</title>
+<style>
+  body {
+    background: #111;
+    color: white;
+    text-align: center;
+    font-family: Arial, sans-serif;
+    padding: 20px;
+  }
+  button {
+    background: #32cd32;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 15px 30px;
+    font-size: 20px;
+    margin: 20px;
+  }
+  button:active { background: #228b22; }
+  #status { margin-top: 20px; font-size: 18px; }
+</style>
+</head>
+<body>
+  <h2>🎤 Voice Control for ESP8266 Car</h2>
+  <button onclick="startVoice()">Start Speaking</button>
+  <p id="status">Ready...</p>
+
+  <script>
+    function startVoice() {
+      if (!('webkitSpeechRecognition' in window)) {
+        alert("Your browser does not support speech recognition 😢");
+        return;
+      }
+
+      const recognition = new webkitSpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.start();
+
+      document.getElementById('status').innerText = "🎧 Listening...";
+
+      recognition.onresult = function(event) {
+        const cmd = event.results[0][0].transcript.toLowerCase();
+        document.getElementById('status').innerText = "📢 Command: " + cmd;
+
+        let url = "";
+
+        if (cmd.includes("forward")) url = "http://192.168.4.1/forward";
+        else if (cmd.includes("backward")) url = "http://192.168.4.1/backward";
+        else if (cmd.includes("left")) url = "http://192.168.4.1/left";
+        else if (cmd.includes("right")) url = "http://192.168.4.1/right";
+        else if (cmd.includes("stop")) url = "http://192.168.4.1/stop";
+        else {
+          document.getElementById('status').innerText = "❌ Command not recognized: " + cmd;
+          return;
+        }
+
+        fetch(url)
+          .then(() => document.getElementById('status').innerText = "✅ Sent: " + url)
+          .catch(() => document.getElementById('status').innerText = "⚠️ Failed to send command");
+      };
+
+      recognition.onerror = () => {
+        document.getElementById('status').innerText = "⚠️ Error during listening";
+      };
+    }
+  </script>
+</body>
+</html>nd search for the app to install it directly from Google Play.
